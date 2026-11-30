@@ -224,7 +224,7 @@ sequenceDiagram
 | Servicio | Lo usa | Para qué | Credencial |
 |---|---|---|---|
 | MongoDB Atlas | Backend | Base de datos de producción | `MONGODB_URI` (secreta) |
-| Gmail SMTP | Backend | Correo de restablecer contraseña | `MAIL_USERNAME` / `MAIL_PASSWORD` (contraseña de aplicación, secreta) |
+| API de Gmail (HTTPS) | Backend | Correo de restablecer contraseña | `MAIL_USERNAME` + `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` / `GMAIL_REFRESH_TOKEN` (OAuth, secretas) |
 | VPS propio (`vps-server`) | App, Admin | Localización interior (guía con cámara); mapas, mallas 3D y builds | `VPS_TOKEN_SECRET` (backend) = un par de `VPS_TOKEN_SECRETS` (VPS); `VPS_URL_SIGNING_SECRET` solo en el VPS |
 | Hugging Face, GitHub | VPS propio | Descarga única de pesos (MegaLoc, DISK, LightGlue) con `ucovps models download` | Ninguna |
 | Railway | Backend | Hosting de la API | Cuenta del responsable |
@@ -270,7 +270,7 @@ Los README de cada repo explican cada paso en detalle.
   `uco-map-app/src/services/ar-device-rules.ts` (Android con WebXR/ARCore o iPhone con iOS 16+, ver
   `uco-map-app/docs/ar-device-capability.md`).
 - **Producción:** MongoDB Atlas, Railway (backend), hosting estático con reescritura SPA (admin), cuenta Gmail con
-  contraseña de aplicación y, para el VPS propio, un servidor x86_64 (idealmente con GPU NVIDIA) con dominio y HTTPS.
+  un cliente OAuth de Google Cloud (API de Gmail) y, para el VPS propio, un servidor x86_64 (idealmente con GPU NVIDIA) con dominio y HTTPS.
 
 ## 11. Consideraciones importantes
 

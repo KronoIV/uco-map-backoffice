@@ -41,7 +41,7 @@ Navegación de campus para la Universidad Católica de Oriente. Tiene tres parte
    `src/navigation/{campus-routing,campus-osm,poi-catalog}.ts` y `test/eval/experiment/navmesh-input.ts`.
 5. **recast-navigation 0.43.0 exacta en admin y app** (el admin produce el binario que la app consume).
 6. **Secretos solo en variables de entorno del servidor que los usa.** Backend: `MONGODB_URI`, `JWT_SECRET`,
-   `MAIL_USERNAME`, `MAIL_PASSWORD` y `VPS_TOKEN_SECRET`. VPS:
+   `MAIL_USERNAME` + `GMAIL_*` (API de Gmail) y `VPS_TOKEN_SECRET`. VPS:
    `VPS_TOKEN_SECRETS` (mismo par que el backend) y `VPS_URL_SIGNING_SECRET`. Las variables `VITE_*` son públicas.
 7. **Nunca** apuntes un entorno local a la base de producción ni hagas pruebas automáticas contra el VPS de
    producción (usa uno local). La app en `npm run dev` usa producción si no se define `BACKEND_URL` en `.env.local`.

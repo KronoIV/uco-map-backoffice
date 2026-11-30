@@ -108,7 +108,8 @@ La guía con cámara (AR) **solo se valida en un teléfono real** sobre HTTPS y 
 - [ ] Usuario de **MongoDB Atlas** (idealmente de solo lectura) y un volcado de datos para desarrollo.
 - [ ] **VPS propio:** repositorio de `vps-server` (hoy sin remoto), servidor donde corre (x86_64; GPU para procesar
       builds), secretos `VPS_TOKEN_SECRET`/`VPS_TOKEN_SECRETS` y `VPS_URL_SIGNING_SECRET`, y su base `ucomap_vps`.
-- [ ] Cuenta **Gmail** del proyecto o una nueva contraseña de aplicación para `MAIL_USERNAME/MAIL_PASSWORD`.
+- [ ] Cuenta **Gmail** del proyecto (`MAIL_USERNAME`) y su cliente OAuth de Google Cloud con el refresh token
+      (`GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`; ver README del backend).
 - [ ] Usuario administrador del panel en producción (no el sembrado por defecto).
 - [ ] Los escaneos 3D originales y cualquier material de campo (grabaciones `?arRecord=1`, trazas GPS).
 - [ ] Teléfonos de prueba: al menos un Android con ARCore/WebXR y un iPhone con iOS 16 o superior.
@@ -120,8 +121,8 @@ La guía con cámara (AR) **solo se valida en un teléfono real** sobre HTTPS y 
 1. **Secretos expuestos en el historial público del backend.** Hasta noviembre de 2026 `application.properties`
    tenía la URI de MongoDB con usuario y contraseña, el secreto JWT, la contraseña de Gmail y las credenciales del
    servicio VPS externo que se usaba antes. Ya se reemplazaron por variables de entorno, pero **siguen en el historial de
-   Git** de un repositorio público. Hay que **rotarlos** (usuario de Atlas, contraseña de aplicación de Gmail,
-   `JWT_SECRET`), **revocar** las credenciales del VPS externo (ya no se usan) y, si se decide, limpiar el historial.
+   Git** de un repositorio público. Hay que **rotarlos** (usuario de Atlas, `JWT_SECRET`), **revocar** la contraseña
+   de aplicación de Gmail y las credenciales del VPS externo (ya no se usan) y, si se decide, limpiar el historial.
 2. **Contraseña fija del administrador sembrado** en `AdminInitializer.java`. Recomendado: leerla de una variable de
    entorno o desactivar la siembra en producción, y verificar que en producción ese usuario no conserve esa contraseña.
 3. **CORS abierto** (`app.cors.allowed-origins=*`). Recomendado: limitarlo a los dominios del admin y de la app.
@@ -130,9 +131,10 @@ La guía con cámara (AR) **solo se valida en un teléfono real** sobre HTTPS y 
 
 ### 9.2 Configuración y despliegue
 
-1. El despliegue de producción **debe tener definidas** `MONGODB_URI`, `JWT_SECRET`, `MAIL_USERNAME` y `MAIL_PASSWORD`;
-   sin ellas el backend no arranca (ver README del backend). Para la guía con cámara hacen falta además
-   `VPS_BASE_URL` y `VPS_TOKEN_SECRET`: sin ellas `/api/vps/*` responde 503.
+1. El despliegue de producción **debe tener definidas** `MONGODB_URI`, `JWT_SECRET` y `MAIL_USERNAME`; sin ellas el
+   backend no arranca (ver README del backend). El correo de «olvidé mi contraseña» necesita `GMAIL_CLIENT_ID`,
+   `GMAIL_CLIENT_SECRET` y `GMAIL_REFRESH_TOKEN` (API de Gmail; Railway Hobby bloquea SMTP). Para la guía con cámara
+   hacen falta `VPS_BASE_URL` y `VPS_TOKEN_SECRET`: sin ellas `/api/vps/*` responde 503.
 2. `server.port` está fijo en `8080` y `app.data.init-on-startup` en `true`. El `Dockerfile` define `PORT`,
    `INIT_DATA` y `CORS_ORIGINS`, y `docker-compose.yml` lista otras (`JWT_EXPIRATION_MS`, `MAIL_HOST`,
    `FRONTEND_URL`, `PASSWORD_RESET_*`…) que **`application.properties` no lee**.

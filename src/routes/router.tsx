@@ -4,6 +4,7 @@ import ProtectedRoute from '../components/ProtectedRoute';
 import LoginPage from '../pages/LoginPage';
 import ForgotPasswordPage from '../pages/ForgotPasswordPage';
 import ResetPasswordPage from '../pages/ResetPasswordPage';
+import PrivacyPage from '../pages/PrivacyPage';
 import DashboardPage from '../pages/DashboardPage';
 import MapPage from '../pages/MapPage';
 import SettingsPage from '../pages/SettingsPage';
@@ -20,6 +21,7 @@ const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: '/privacidad', element: <PrivacyPage /> },
 
   // Protected routes
   {

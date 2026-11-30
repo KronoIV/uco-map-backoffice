@@ -26,8 +26,8 @@ proteger datos.
 - `/forgot-password` → `POST /api/auth/forgot-password` (respuesta genérica, no revela si el correo existe).
 - El correo trae `https://<frontend-url>/reset-password?token=...`; `ResetPasswordPage` lee `token` de la URL y llama
   `POST /api/auth/reset-password`. El hosting debe servir la SPA en esa ruta (`public/_redirects`).
-- En local el enlace del correo apunta al admin de producción (valor fijo en el backend) y además el SMTP necesita
-  credenciales reales: para probar el flujo, copia el `token` del enlace a `http://localhost:5173/reset-password?token=…`.
+- En local el enlace del correo apunta al admin de producción (valor fijo en el backend) y además el envío necesita
+  las credenciales reales de la API de Gmail (`GMAIL_*` del backend): para probar el flujo, copia el `token` del enlace a `http://localhost:5173/reset-password?token=…`.
 
 ## Variables y datos sensibles
 
