@@ -11,6 +11,8 @@ import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import PageHeader from '../components/PageHeader';
+import TablePager from '../components/TablePager';
+import { usePagination } from '../hooks/usePagination';
 import { eventService, type CampusEventInput } from '../services/eventService';
 import { roomService } from '../services/roomService';
 import { graphService } from '../services/graphService';
@@ -331,6 +333,7 @@ export default function EventsPage() {
     refetchInterval: 60_000,
     retry: false,
   });
+  const { pageRows, pager } = usePagination(events ?? []);
 
   const toggleMutation = useMutation({
     mutationFn: (e: CampusEvent) => eventService.update(e.id, { ...e, active: !e.active }),
@@ -384,7 +387,7 @@ export default function EventsPage() {
                     ))}
                   </TableRow>
                 ))
-              : (events ?? []).map(e => {
+              : pageRows.map(e => {
                   const place = placeOf(e);
                   const status = statusOf(e, dataUpdatedAt, !!place || places.length === 0);
                   return (
@@ -442,6 +445,7 @@ export default function EventsPage() {
             <Typography color="text.secondary" variant="body2">Aún no hay eventos. Crea el primero con «Nuevo evento».</Typography>
           </Box>
         )}
+        <TablePager {...pager} />
       </Paper>
 
       {editing && (

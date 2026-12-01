@@ -6,6 +6,8 @@ import {
 } from '@mui/material';
 import RocketLaunchRoundedIcon from '@mui/icons-material/RocketLaunchRounded';
 import UndoRoundedIcon from '@mui/icons-material/UndoRounded';
+import TablePager from '../../components/TablePager';
+import { usePagination } from '../../hooks/usePagination';
 import { vpsService } from '../../services/vpsService';
 import { fmtDateTime, fmtNumber, fmtPercent } from '../../utils/analyticsFormat';
 import type { VpsBuild } from '../../types/vps';
@@ -53,7 +55,7 @@ export default function VpsPublishTab({ mapSetId, detail, notify }: VpsTabProps)
   });
   const logsQ = useQuery({
     queryKey: ['vps', 'logs', mapSetId, hours],
-    queryFn: () => vpsService.logs(mapSetId, hours, 50),
+    queryFn: () => vpsService.logs(mapSetId, hours, 500),
     refetchInterval: 30_000,
   });
 
@@ -82,6 +84,8 @@ export default function VpsPublishTab({ mapSetId, detail, notify }: VpsTabProps)
 
   const stats = logsQ.data?.stats;
   const logs = logsQ.data?.items ?? [];
+  const { pageRows: logRows, pager: logPager } = usePagination(logs, hours);
+  const { pageRows: activationRows, pager: activationPager } = usePagination(activationsQ.data ?? []);
 
   return (
     <Stack spacing={2}>
@@ -204,7 +208,7 @@ export default function VpsPublishTab({ mapSetId, detail, notify }: VpsTabProps)
               </TableRow>
             </TableHead>
             <TableBody>
-              {logs.map(l => (
+              {logRows.map(l => (
                 <TableRow key={l.id}>
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>{fmtDateTime(l.at)}</TableCell>
                   <TableCell>
@@ -226,6 +230,7 @@ export default function VpsPublishTab({ mapSetId, detail, notify }: VpsTabProps)
             </TableBody>
           </Table>
         </TableContainer>
+        <TablePager {...logPager} />
       </Paper>
 
       <Paper sx={{ p: 2.5, borderRadius: '16px' }}>
@@ -242,7 +247,7 @@ export default function VpsPublishTab({ mapSetId, detail, notify }: VpsTabProps)
               </TableRow>
             </TableHead>
             <TableBody>
-              {(activationsQ.data ?? []).map(a => (
+              {activationRows.map(a => (
                 <TableRow key={a.id}>
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>{fmtDateTime(a.at)}</TableCell>
                   <TableCell>
@@ -259,6 +264,7 @@ export default function VpsPublishTab({ mapSetId, detail, notify }: VpsTabProps)
             </TableBody>
           </Table>
         </TableContainer>
+        <TablePager {...activationPager} />
       </Paper>
     </Stack>
   );

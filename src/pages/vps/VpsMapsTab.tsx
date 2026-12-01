@@ -7,6 +7,8 @@ import {
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import UploadFileRoundedIcon from '@mui/icons-material/UploadFileRounded';
+import TablePager from '../../components/TablePager';
+import { usePagination } from '../../hooks/usePagination';
 import { vpsService } from '../../services/vpsService';
 import { fmtDateTime, fmtNumber } from '../../utils/analyticsFormat';
 import type { VpsMap } from '../../types/vps';
@@ -108,6 +110,7 @@ export default function VpsMapsTab({ mapSetId, detail, notify }: VpsTabProps) {
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<VpsMap | null>(null);
   const [uploading, setUploading] = useState<VpsMap | null>(null);
+  const { pageRows, pager } = usePagination(detail.maps);
 
   const done = (msg: string) => { qc.invalidateQueries({ queryKey: ['vps'] }); notify(msg); };
   const addMap = useMutation({
@@ -147,7 +150,7 @@ export default function VpsMapsTab({ mapSetId, detail, notify }: VpsTabProps) {
             </TableRow>
           </TableHead>
           <TableBody>
-            {detail.maps.map(m => {
+            {pageRows.map(m => {
               const file = m.scan?.files.textured;
               return (
                 <TableRow key={m.id}>
@@ -183,6 +186,7 @@ export default function VpsMapsTab({ mapSetId, detail, notify }: VpsTabProps) {
           </TableBody>
         </Table>
       </TableContainer>
+      <TablePager {...pager} />
 
       {creating && (
         <NameDialog title="Nuevo mapa" initial="" busy={addMap.isPending} onClose={() => setCreating(false)} onSave={n => addMap.mutate(n)} />

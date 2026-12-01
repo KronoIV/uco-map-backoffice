@@ -10,6 +10,8 @@ import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import { useForm, Controller } from 'react-hook-form';
 import PageHeader from '../components/PageHeader';
+import TablePager from '../components/TablePager';
+import { usePagination } from '../hooks/usePagination';
 import { useSettings, useUpdateSetting, useCreateSetting, useDeleteSetting } from '../hooks/useSettings';
 import { resolveApiError } from '../services/api';
 import type { AppSetting, SettingType } from '../types';
@@ -62,6 +64,7 @@ interface SettingFormValues {
 export default function SettingsPage() {
   // ── Feature Flags ─────────────────────────────────────────────────────────
   const { data: settings = [], isLoading: settingsLoading } = useSettings();
+  const { pageRows, pager } = usePagination(settings);
   const updateSetting = useUpdateSetting();
   const createSetting = useCreateSetting();
   const deleteSetting = useDeleteSetting();
@@ -181,7 +184,7 @@ export default function SettingsPage() {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {settings.map((s) => (
+                  {pageRows.map((s) => (
                     <TableRow key={s.key} sx={{ '&:last-child td': { border: 0 } }}>
                       <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.8rem', fontWeight: 600, color: brand.ink }}>
                         {s.key}
@@ -227,6 +230,7 @@ export default function SettingsPage() {
               </Table>
             </TableContainer>
           )}
+          <TablePager {...pager} />
         </Paper>
 
         {/* ── System Info ────────────────────────────────────────────────── */}

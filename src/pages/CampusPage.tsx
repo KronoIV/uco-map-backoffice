@@ -15,6 +15,8 @@ import MeetingRoomRoundedIcon from '@mui/icons-material/MeetingRoomRounded';
 import { useForm, Controller } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
+import TablePager from '../components/TablePager';
+import { usePagination } from '../hooks/usePagination';
 import { buildingService } from '../services/buildingService';
 import { graphService } from '../services/graphService';
 import { roomService } from '../services/roomService';
@@ -312,6 +314,7 @@ function BuildingsTab() {
     queryFn: () => buildingService.getAll(),
     retry: false,
   });
+  const { pageRows, pager } = usePagination(buildings ?? []);
 
   const { data: nodes = [] } = useQuery({
     queryKey: ['nodes'],
@@ -367,7 +370,7 @@ function BuildingsTab() {
                     ))}
                   </TableRow>
                 ))
-              : (buildings ?? []).map(b => (
+              : pageRows.map(b => (
                   <TableRow key={b.buildingId} hover>
                     <TableCell sx={{ fontWeight: 700, fontFamily: 'monospace', fontSize: '0.75rem' }}>{b.buildingId}</TableCell>
                     <TableCell sx={{ fontWeight: 500 }}>{b.label}</TableCell>
@@ -427,6 +430,7 @@ function BuildingsTab() {
                 ))}
           </TableBody>
         </Table>
+        <TablePager {...pager} />
       </Paper>
 
       <BuildingFormDialog
@@ -502,6 +506,7 @@ function RoomsTab() {
     const matchCategory = !categoryFilter || r.category === categoryFilter;
     return matchSearch && matchCategory;
   });
+  const { pageRows, pager } = usePagination(filtered, `${search}|${categoryFilter}`);
 
   return (
     <Box>
@@ -563,7 +568,7 @@ function RoomsTab() {
                     ))}
                   </TableRow>
                 ))
-              : filtered.map(room => (
+              : pageRows.map(room => (
                   <TableRow key={room.roomId} hover>
                     <TableCell sx={{ fontWeight: 700, fontFamily: 'monospace', fontSize: '0.75rem' }}>{room.roomId}</TableCell>
                     <TableCell>{room.name}</TableCell>
@@ -614,6 +619,7 @@ function RoomsTab() {
             <Typography color="text.secondary" variant="body2">No se encontraron lugares con los filtros aplicados.</Typography>
           </Box>
         )}
+        <TablePager {...pager} />
       </Paper>
 
       <RoomFormDialog

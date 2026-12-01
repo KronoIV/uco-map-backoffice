@@ -8,6 +8,8 @@ import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import StopRoundedIcon from '@mui/icons-material/StopRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import FactCheckRoundedIcon from '@mui/icons-material/FactCheckRounded';
+import TablePager from '../../components/TablePager';
+import { usePagination } from '../../hooks/usePagination';
 import { vpsService } from '../../services/vpsService';
 import { fmtDateTime, fmtDuration, fmtNumber, fmtPercent } from '../../utils/analyticsFormat';
 import type { VpsBuild, VpsEvalSummary, VpsJob } from '../../types/vps';
@@ -105,6 +107,46 @@ function SummaryTable({ rows }: { rows: { label: string; ev: VpsEvalSummary | nu
   );
 }
 
+function PerMapTable({ perMap }: { perMap: [string, VpsEvalSummary][] }) {
+  const { pageRows, pager } = usePagination(perMap);
+  return (
+    <Box>
+      <TableContainer>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Mapa</TableCell>
+              <TableCell align="right">Fotos</TableCell>
+              <TableCell align="right">≤ 0,5 m · 5°</TableCell>
+              <TableCell align="right">Falsos positivos</TableCell>
+              <TableCell align="right">Error mediano</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {pageRows.map(([code, s]) => (
+              <TableRow key={code}>
+                <TableCell>{s.name ?? code}</TableCell>
+                <TableCell align="right">{fmtNumber(s.queries)}</TableCell>
+                <TableCell
+                  align="right"
+                  sx={{ color: (s['recall@0.5m5deg'] ?? 0) < PUBLISH_MIN_RECALL ? 'warning.main' : undefined, fontWeight: 600 }}
+                >
+                  {fmtPercent(s['recall@0.5m5deg'] ?? null, 1)}
+                </TableCell>
+                <TableCell align="right" sx={{ color: s.falsePositives > 0 ? 'error.main' : undefined }}>
+                  {fmtNumber(s.falsePositives)}
+                </TableCell>
+                <TableCell align="right">{fmtCm(s.medianPosErrM)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      <TablePager {...pager} />
+    </Box>
+  );
+}
+
 function EvaluationPanel({ build }: { build: VpsBuild }) {
   const ev = build.evaluation;
   if (!ev) {
@@ -131,39 +173,7 @@ function EvaluationPanel({ build }: { build: VpsBuild }) {
           {cal.acceptMinProb != null ? ` · acepta desde ${fmtPercent(cal.acceptMinProb)}` : ''}
         </Typography>
       )}
-      {perMap.length > 0 && (
-        <TableContainer>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Mapa</TableCell>
-                <TableCell align="right">Fotos</TableCell>
-                <TableCell align="right">≤ 0,5 m · 5°</TableCell>
-                <TableCell align="right">Falsos positivos</TableCell>
-                <TableCell align="right">Error mediano</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {perMap.map(([code, s]) => (
-                <TableRow key={code}>
-                  <TableCell>{s.name ?? code}</TableCell>
-                  <TableCell align="right">{fmtNumber(s.queries)}</TableCell>
-                  <TableCell
-                    align="right"
-                    sx={{ color: (s['recall@0.5m5deg'] ?? 0) < PUBLISH_MIN_RECALL ? 'warning.main' : undefined, fontWeight: 600 }}
-                  >
-                    {fmtPercent(s['recall@0.5m5deg'] ?? null, 1)}
-                  </TableCell>
-                  <TableCell align="right" sx={{ color: s.falsePositives > 0 ? 'error.main' : undefined }}>
-                    {fmtNumber(s.falsePositives)}
-                  </TableCell>
-                  <TableCell align="right">{fmtCm(s.medianPosErrM)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      )}
+      {perMap.length > 0 && <PerMapTable perMap={perMap} />}
     </Stack>
   );
 }
@@ -187,6 +197,7 @@ export default function VpsBuildsTab({ mapSetId, detail, notify }: VpsTabProps) 
     refetchInterval: activeCount > 0 ? 5000 : false,
   });
   const builds = buildsQ.data ?? [];
+  const { pageRows, pager } = usePagination(builds);
 
   // Al terminar un trabajo cambian los builds, la evaluación y el resumen del map set
   const prevActive = useRef(activeCount);
@@ -296,7 +307,7 @@ export default function VpsBuildsTab({ mapSetId, detail, notify }: VpsTabProps) 
               </TableRow>
             </TableHead>
             <TableBody>
-              {builds.map(b => {
+              {pageRows.map(b => {
                 const ev = mainEval(b.evaluation);
                 const st = BUILD_STATUS[b.status] ?? { label: b.status, color: 'default' as const };
                 return (
@@ -347,6 +358,7 @@ export default function VpsBuildsTab({ mapSetId, detail, notify }: VpsTabProps) 
             </TableBody>
           </Table>
         </TableContainer>
+        <TablePager {...pager} />
       </Paper>
 
       {inspected && (

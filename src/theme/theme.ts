@@ -1,4 +1,6 @@
 import { createTheme } from '@mui/material/styles';
+import { esES as coreEsES } from '@mui/material/locale';
+import { esES as gridEsES } from '@mui/x-data-grid/locales';
 import type {} from '@mui/x-data-grid/themeAugmentation';
 import { brand } from './brand';
 
@@ -420,6 +422,6 @@ const theme = createTheme({
       },
     },
   },
-});
+}, gridEsES, coreEsES);
 
 export default theme;

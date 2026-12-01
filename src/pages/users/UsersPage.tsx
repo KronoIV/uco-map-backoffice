@@ -34,6 +34,8 @@ import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import PageHeader from '../../components/PageHeader';
+import TablePager from '../../components/TablePager';
+import { usePagination } from '../../hooks/usePagination';
 import { useUsers, useCreateUser, useUpdateUser, useSetUserActive } from '../../hooks/useUsers';
 import { resolveApiError } from '../../services/api';
 import { authService } from '../../services/authService';
@@ -298,6 +300,7 @@ export default function UsersPage() {
   const filtered = (users ?? []).filter(u =>
     u.email.toLowerCase().includes(search.toLowerCase())
   );
+  const { pageRows, pager } = usePagination(filtered, search);
 
   const handleToggleConfirm = async () => {
     if (!toggleTarget) return;
@@ -364,7 +367,7 @@ export default function UsersPage() {
                     ))}
                   </TableRow>
                 ))
-              : filtered.map(u => (
+              : pageRows.map(u => (
                   <TableRow key={u.id} hover>
                     <TableCell sx={{ fontWeight: 500 }}>{u.email}</TableCell>
                     <TableCell>
@@ -435,6 +438,7 @@ export default function UsersPage() {
                 ))}
           </TableBody>
         </Table>
+        <TablePager {...pager} />
       </Paper>
 
       <CreateUserDialog open={createOpen} onClose={() => setCreateOpen(false)} />

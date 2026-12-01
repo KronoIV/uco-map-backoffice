@@ -6,6 +6,7 @@ import {
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import type { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
+import { esES as gridEsES } from '@mui/x-data-grid/locales';
 import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import EastRoundedIcon from '@mui/icons-material/EastRounded';
 import PeriodFilter from '../components/analytics/PeriodFilter';
@@ -16,6 +17,8 @@ import BarList from '../components/analytics/charts/BarList';
 import ColumnChart from '../components/analytics/charts/ColumnChart';
 import WeekHourHeatmap from '../components/analytics/charts/WeekHourHeatmap';
 import TripsMap from '../components/analytics/TripsMap';
+import TablePager from '../components/TablePager';
+import { usePagination } from '../hooks/usePagination';
 import { usePeriod } from '../hooks/usePeriod';
 import { tripService } from '../services/tripService';
 import { analyticsService } from '../services/analyticsService';
@@ -342,7 +345,8 @@ export default function TripsPage() {
           disableColumnSorting
           disableColumnFilter
           disableRowSelectionOnClick
-          localeText={{ noRowsLabel: 'Sin recorridos en este periodo' }}
+          // Esta prop reemplaza los textos del tema: se parte de ellos
+          localeText={{ ...gridEsES.components.MuiDataGrid.defaultProps.localeText, noRowsLabel: 'Sin recorridos en este periodo' }}
           sx={{ border: 'none' }}
         />
       </Box>
@@ -361,8 +365,7 @@ function destinationItem(d: Destination) {
 }
 
 function RoutesTable({ routes }: { routes: TripAnalytics['routes'] }) {
-  const [showAll, setShowAll] = useState(false);
-  const rows = showAll ? routes : routes.slice(0, 8);
+  const { pageRows, pager } = usePagination(routes);
   return (
     <Box sx={{ overflowX: 'auto' }}>
       <Table size="small" aria-label="Rutas más frecuentes">
@@ -376,7 +379,7 @@ function RoutesTable({ routes }: { routes: TripAnalytics['routes'] }) {
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows.map(r => (
+          {pageRows.map(r => (
             <TableRow key={`${r.origin}|${r.building}|${r.destination}`} hover>
               <TableCell>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
@@ -394,11 +397,7 @@ function RoutesTable({ routes }: { routes: TripAnalytics['routes'] }) {
           ))}
         </TableBody>
       </Table>
-      {routes.length > 8 && (
-        <Button size="small" onClick={() => setShowAll(v => !v)} sx={{ mt: 1 }}>
-          {showAll ? 'Ver menos' : `Ver las ${routes.length} rutas`}
-        </Button>
-      )}
+      <TablePager {...pager} />
     </Box>
   );
 }
