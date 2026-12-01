@@ -13,9 +13,9 @@ Panel web para el equipo que mantiene UCO MAP. Permite:
   de la app (Configuración).
 - Editar el **grafo exterior** (nodos, puertas, puntos de interés, caminos) sobre un mapa 2D/3D y previsualizar rutas
   como las ve el estudiante (pestañas Caminos / Vista usuario de `/map`).
-- Ubicar **puntos AR** de salones y generar/publicar el **navmesh** interior sobre las mallas 3D del VPS propio
+- Ubicar **puntos AR** de salones y generar/publicar el **navmesh** interior sobre las mallas 3D del VPS
   (pestaña Interior AR de `/map`).
-- Administrar el **VPS propio** (`/vps`): mapas y escaneos, alineación, revisiones, builds y evaluación,
+- Administrar el **VPS** (`/vps`): mapas y escaneos, alineación, revisiones, builds y evaluación,
   publicación/rollback y prueba de localización con fotos.
 - Consultar **analítica** (Dashboard) y **actividad** (dispositivos y recorridos, con exportación CSV).
 

@@ -44,13 +44,13 @@ components/    Reutilizables: AuthShell/AuthField (pantallas de acceso), PageHea
                ProtectedRoute; analytics/ (gráficas propias), device-sessions/, map3d/
                (CampusMap3D con MapLibre), poi-editor/ (visor three.js y editores del interior)
 services/      Un módulo por recurso del backend (axios). api.ts = cliente común. vpsService.ts habla directo con
-               el VPS propio (fetch con token de /api/vps/admin-token)
+               el VPS (fetch con token de /api/vps/admin-token)
 hooks/         Hooks de React Query y utilidades (useSettings, useUsers, useDeviceSessions,
                usePeriod, useCampusOsm)
 context/       AuthContext (sesión)
 layouts/       AppLayout, Sidebar, Navbar
 routes/        router.tsx
-types/         Tipos del dominio (index.ts), de analítica (analytics.ts) y del VPS propio (vps.ts)
+types/         Tipos del dominio (index.ts), de analítica (analytics.ts) y del VPS (vps.ts)
 utils/         Lógica sin React: rutas exteriores, OSM, catálogo de POI, navmesh, parches, ediciones, formato
 workers/       navmeshWorker.ts (genera el navmesh fuera del hilo principal)
 theme/         brand.ts (tokens de marca + paleta de gráficas), theme.ts (tema MUI), uco-brand.css

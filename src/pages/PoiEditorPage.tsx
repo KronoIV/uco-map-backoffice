@@ -280,7 +280,7 @@ export default function PoiEditorPage() {
               {meshesQ.data && (
                 <Chip
                   size="small" variant="outlined"
-                  label={`VPS propio · ${meshesQ.data.spaceId}`}
+                  label={`VPS · ${meshesQ.data.spaceId}`}
                 />
               )}
               {(meshes ?? []).map(m => (

@@ -160,7 +160,7 @@ export default function VpsPublishTab({ mapSetId, detail, notify }: VpsTabProps)
 
       <Paper sx={{ p: 2.5, borderRadius: '16px' }}>
         <Stack direction="row" sx={{ alignItems: 'center', mb: 1.5 }}>
-          <Typography sx={{ fontWeight: 700, flex: 1 }}>Uso del VPS propio</Typography>
+          <Typography sx={{ fontWeight: 700, flex: 1 }}>Uso del VPS</Typography>
           <ToggleButtonGroup exclusive size="small" value={hours} onChange={(_, v: number | null) => v && setHours(v)}>
             <ToggleButton value={1}>1 h</ToggleButton>
             <ToggleButton value={24}>24 h</ToggleButton>

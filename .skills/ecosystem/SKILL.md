@@ -1,6 +1,6 @@
 ---
 name: ecosystem
-description: Contexto general de UCO MAP (backend Spring Boot + panel admin React + app web AR + VPS propio en Python). Úsala antes de cualquier cambio que cruce repositorios, toque contratos /api o /v1, autenticación, tokens del VPS, variables de entorno, el navmesh o el código copiado entre admin y app.
+description: Contexto general de UCO MAP (backend Spring Boot + panel admin React + app web AR + VPS en Python). Úsala antes de cualquier cambio que cruce repositorios, toque contratos /api o /v1, autenticación, tokens del VPS, variables de entorno, el navmesh o el código copiado entre admin y app.
 ---
 
 # UCO MAP: contexto del ecosistema (para agentes de IA)
@@ -12,17 +12,17 @@ description: Contexto general de UCO MAP (backend Spring Boot + panel admin Reac
 Navegación de campus para la Universidad Católica de Oriente. Tiene tres partes:
 
 - Mapa exterior con GPS.
-- Guía interior con cámara (AR). La cámara se ubica con el VPS propio (`vps-server`).
+- Guía interior con cámara (AR). La cámara se ubica con el VPS (`vps-server`).
 - Un panel para administrar los datos.
 
 ## Los cuatro repositorios (carpetas hermanas)
 
 | Carpeta | Repo | Stack | Rol |
 |---|---|---|---|
-| `backend/` | `KronoIV/ms-ucoMap-backend` | Java 21, Spring Boot 3.5.14, MongoDB, JWT (jjwt 0.12.6) | API REST `/api/**`, persistencia, seguridad, tokens del VPS propio, correo |
+| `backend/` | `KronoIV/ms-ucoMap-backend` | Java 21, Spring Boot 3.5.14, MongoDB, JWT (jjwt 0.12.6) | API REST `/api/**`, persistencia, seguridad, tokens del VPS, correo |
 | `uco-map-admin/` | `KronoIV/uco-map-backoffice` | React 19, Vite 8, TS 6, MUI 7, React Query 5, Axios, Leaflet, MapLibre, three 0.170, recast-navigation 0.43.0 | Panel de administración; **genera y publica el navmesh** |
 | `uco-map-app/` | `KronoIV/uco-map-app` | Vite 8, TS 5.6 sin framework, three 0.150.1, WebXR, recast-navigation 0.43.0 | App del estudiante: ruta exterior GPS + guía AR interior; envía telemetría |
-| `vps-server/` | git local (sin remoto aún) | Python 3.12 (uv), FastAPI, torch, PoseLib, MongoDB `ucomap_vps` | VPS propio: mapas, builds, publicación y `POST /v1/localize` en el espacio del map set |
+| `vps-server/` | git local (sin remoto aún) | Python 3.12 (uv), FastAPI, torch, PoseLib, MongoDB `ucomap_vps` | VPS: mapas, builds, publicación y `POST /v1/localize` en el espacio del map set |
 
 ## Reglas que no se deben romper
 
@@ -46,9 +46,9 @@ Navegación de campus para la Universidad Católica de Oriente. Tiene tres parte
 7. **Nunca** apuntes un entorno local a la base de producción ni hagas pruebas automáticas contra el VPS de
    producción (usa uno local). La app en `npm run dev` usa producción si no se define `BACKEND_URL` en `.env.local`.
 8. **El espacio del map set (S) no cambia.** `Room.arPosition`, navmesh, `NavPatch`, `NavConnection`, ascensores,
-   `NavBlock`, `ScanEdit` y `scenePins.json` están en S. Las conversiones de pose del VPS propio
+   `NavBlock`, `ScanEdit` y `scenePins.json` están en S. Las conversiones de pose del VPS
    viven solo en `vps-server/src/ucovps/frames.py`.
-9. **Tokens del VPS propio:** el backend los firma (`POST /api/vps/token` público → alcance `localize`;
+9. **Tokens del VPS:** el backend los firma (`POST /api/vps/token` público → alcance `localize`;
    `POST /api/vps/admin-token` ADMIN → `admin`). Son HS256 con `kid`, `iss=ucomap-backend` y `aud=ucomap-vps`. Los
    clientes llaman directo al VPS (`baseUrl` de la respuesta); el backend nunca le reenvía fotos.
 
@@ -61,7 +61,7 @@ Navegación de campus para la Universidad Católica de Oriente. Tiene tres parte
   `/api/settings`, `/api/users`; `/api/navigation/{connections,patches,elevators,scan-edits,blocks,navmesh}`;
   `POST /api/vps/admin-token`; lectura de `/api/sessions`, `/api/trips`,
   `/api/analytics`.
-- VPS propio: `POST /v1/localize` y `GET /v1/map-sets/{id}/status` (token `localize`); `/v1/admin/**` (token
+- VPS: `POST /v1/localize` y `GET /v1/map-sets/{id}/status` (token `localize`); `/v1/admin/**` (token
   `admin`). Detalle en `vps-server/.skills/api/SKILL.md`.
 
 ## Flujos clave
@@ -70,17 +70,17 @@ Navegación de campus para la Universidad Católica de Oriente. Tiene tres parte
   (Dijkstra en `campus-routing.ts` + GPS) → llegada a la puerta (`transition-engine.ts`) → si el teléfono es
   compatible: navmesh + token VPS (`/api/vps/token`) + localización →
   ruta interior (`RouteFinder`) → llegada → `POST /api/trips` final.
-- **Administrador:** login → CRUD → MongoDB. Navmesh: modelos 3D del build publicado del VPS propio
+- **Administrador:** login → CRUD → MongoDB. Navmesh: modelos 3D del build publicado del VPS
   (`loadEditorMeshes` en `uco-map-admin/src/services/vpsService.ts`)
   → worker recast → `PUT /api/navigation/navmesh` (≤ 5 MB) → la app lo descarga.
-- **Mapas del VPS propio:** admin (página VPS) sube escaneos → alinea → revisión → build (worker) → evaluación →
+- **Mapas del VPS:** admin (página VPS) sube escaneos → alinea → revisión → build (worker) → evaluación →
   publica; la app empieza a usar el build publicado sin redeploy.
 
 ## Arranque local (orden)
 
 MongoDB (`docker run -d --name ucomap-mongo -p 27017:27017 mongo:7`) → backend (`cp .env.example .env`,
 `./mvnw spring-boot:run`, :8080) → admin (`cp .env.example .env.local`, `npm ci`, `npm run dev`, :5173) →
-app (`cp .env.example .env.local`, `npm ci`, `npm run dev`, https :5174) → opcional, VPS propio (`vps-server/`:
+app (`cp .env.example .env.local`, `npm ci`, `npm run dev`, https :5174) → opcional, VPS (`vps-server/`:
 `uv sync`, `uv run ucovps models download`, `uv run ucovps serve` :8090 + `uv run ucovps worker`, con secretos de
 desarrollo que coincidan con `VPS_TOKEN_KID`/`VPS_TOKEN_SECRET` del backend).
 

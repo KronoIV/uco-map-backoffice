@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Quat, VpsBuildStatus, VpsEvalSummary, VpsJobStatus, VpsMapSetDetail, VpsPose } from '../../types/vps';
 
-// Textos y conversiones del VPS propio compartidos por las pestañas.
+// Textos y conversiones del VPS compartidos por las pestañas.
 
 export interface VpsTabProps {
   mapSetId: string;

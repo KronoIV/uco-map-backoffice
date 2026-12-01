@@ -60,7 +60,7 @@ export const HELP_SOURCE = {
 export const HELP_TASKS: HelpTask[] = [
   {
     title: 'Agregar un salón',
-    description: 'Cuando su piso ya está escaneado y publicado en el VPS propio.',
+    description: 'Cuando su piso ya está escaneado y publicado en el VPS.',
     steps: [
       { label: 'Registrar el lugar', target: 'lugares-registrar' },
       { label: 'Marcar el destino en 3D', target: 'lugares-destino' },
@@ -128,7 +128,7 @@ export const HELP_SECTIONS: HelpSection[] = [
               ['[Dashboard](/)', 'Ver cuánta gente usa la app y cuántos recorridos llegan a su destino'],
               ['[Mapa](/map)', 'Dibujar caminos exteriores, ubicar destinos en 3D y preparar la navegación interior'],
               ['[Campus](/campus)', 'Crear y editar edificios y salones'],
-              ['[VPS propio](/vps)', 'Subir escaneos, alinearlos al campus, procesarlos y publicar el servicio propio que ubica la cámara'],
+              ['[VPS](/vps)', 'Subir escaneos, alinearlos al campus, procesarlos y publicar el servicio que ubica la cámara'],
               ['[Eventos](/events)', 'Publicar eventos que la app muestra en su inicio'],
               ['[Actividad](/sessions)', 'Ver los teléfonos que han usado la app y cada recorrido'],
               ['[Usuarios](/users)', 'Crear o desactivar administradores'],
@@ -147,11 +147,11 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: 'Escanear un espacio',
     summary: 'Cómo capturar un piso o un ala con el teléfono para que la app pueda guiar con la cámara.',
     icon: 'scan',
-    shortcuts: [{ label: 'Abrir VPS propio', to: '/vps' }],
+    shortcuts: [{ label: 'Abrir VPS', to: '/vps' }],
     intro: [
       {
         kind: 'p',
-        text: 'Para que la app guíe con la cámara dentro de un edificio, ese espacio tiene que estar escaneado en 3D. Cada escaneo se sube como un «mapa» del [VPS propio](#vps), que lo ubica en el espacio general del campus.',
+        text: 'Para que la app guíe con la cámara dentro de un edificio, ese espacio tiene que estar escaneado en 3D. Cada escaneo se sube como un «mapa» del [VPS](#vps), que lo ubica en el espacio general del campus.',
       },
     ],
     topics: [
@@ -204,12 +204,12 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         id: 'subir',
-        title: 'Subirlo al VPS propio',
+        title: 'Subirlo al VPS',
         blocks: [
           {
             kind: 'steps',
             items: [
-              'En [VPS propio → Mapas](/vps), crear el mapa con «Nuevo mapa» o elegir el que se volvió a escanear.',
+              'En [VPS → Mapas](/vps), crear el mapa con «Nuevo mapa» o elegir el que se volvió a escanear.',
               'Pulsar «Subir escaneo» y elegir el .glb con textura. Ver [Mapas y escaneos](#vps-mapas).',
               'Seguir con [Alinear](#vps-alinear), [Procesar](#vps-procesar) y [Publicar](#vps-publicar).',
             ],
@@ -300,17 +300,17 @@ export const HELP_SECTIONS: HelpSection[] = [
     ],
   },
 
-  // ─── VPS propio ────────────────────────────────────────────────────────────
+  // ─── VPS ───────────────────────────────────────────────────────────────────
   {
     id: 'vps',
-    title: 'VPS propio',
-    summary: 'Pasar un escaneo al servicio propio que ubica la cámara, alinearlo al campus, procesarlo y publicarlo.',
+    title: 'VPS',
+    summary: 'Pasar un escaneo al servicio que ubica la cámara, alinearlo al campus, procesarlo y publicarlo.',
     icon: 'mapset',
-    shortcuts: [{ label: 'VPS propio', to: '/vps' }],
+    shortcuts: [{ label: 'VPS', to: '/vps' }],
     intro: [
       {
         kind: 'p',
-        text: 'El VPS propio es el servicio del proyecto que ubica la cámara del teléfono en el campus. Todos los mapas comparten el espacio del campus: los destinos 3D, la malla de navegación, los parches, las conexiones y los ascensores se guardan en ese mismo espacio.',
+        text: 'El VPS es el servicio del proyecto que ubica la cámara del teléfono en el campus. Todos los mapas comparten el espacio del campus: los destinos 3D, la malla de navegación, los parches, las conexiones y los ascensores se guardan en ese mismo espacio.',
       },
       {
         kind: 'note',
@@ -492,7 +492,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         kind: 'note',
         tone: 'info',
-        text: 'Antes de empezar, revisar que el [edificio](#edificios) exista y que la zona esté [escaneada](#escanear) y [publicada en el VPS propio](#vps-publicar).',
+        text: 'Antes de empezar, revisar que el [edificio](#edificios) exista y que la zona esté [escaneada](#escanear) y [publicada en el VPS](#vps-publicar).',
       },
     ],
     topics: [
@@ -590,7 +590,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         id: 'orden',
         title: 'Cuándo y en qué orden',
         blocks: [
-          { kind: 'p', text: 'Hay que pasar por aquí cada vez que se agrega o se actualiza un mapa en el VPS propio. El orden recomendado es:' },
+          { kind: 'p', text: 'Hay que pasar por aquí cada vez que se agrega o se actualiza un mapa en el VPS. El orden recomendado es:' },
           {
             kind: 'steps',
             items: [
@@ -732,7 +732,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           {
             kind: 'note',
             tone: 'info',
-            text: 'Ctrl+Z deshace y Ctrl+Shift+Z rehace. Lo quitado se puede ver y restaurar desde la lista «Limpiezas del modelo». Si una limpieza dice que no se aplica porque el mapa cambió, es que el mapa se actualizó en el VPS propio: restaurarla y volver a limpiar.',
+            text: 'Ctrl+Z deshace y Ctrl+Shift+Z rehace. Lo quitado se puede ver y restaurar desde la lista «Limpiezas del modelo». Si una limpieza dice que no se aplica porque el mapa cambió, es que el mapa se actualizó en el VPS: restaurarla y volver a limpiar.',
           },
         ],
       },
@@ -958,7 +958,7 @@ export const HELP_SECTIONS: HelpSection[] = [
             kind: 'table',
             head: ['Qué pasa', 'Por qué suele pasar', 'Qué hacer'],
             rows: [
-              ['Interior AR dice que no se pudieron obtener los modelos 3D', 'El VPS propio no responde o no tiene un build publicado', 'Revisar la página [VPS propio](/vps); si no conecta, avisar al equipo técnico (Manual técnico, sección de problemas)'],
+              ['Interior AR dice que no se pudieron obtener los modelos 3D', 'El VPS no responde o no tiene un build publicado', 'Revisar la página [VPS](/vps); si no conecta, avisar al equipo técnico (Manual técnico, sección de problemas)'],
               ['El mapa nuevo no aparece en Interior AR', 'Todavía no está en el build publicado', 'Procesarlo y [publicarlo](#vps-publicar)'],
               ['El mapa nuevo aparece corrido respecto a los demás', 'Quedó mal alineado', 'Corregirlo en [Alineación](#vps-alinear), procesar y publicar'],
               ['La flecha atraviesa paredes o no encuentra ruta', 'La malla no está al día o tiene zonas sueltas', 'Regenerar, revisar con «Ver», poner parches o conexiones y publicar ([Navegación interior](#navegacion))'],

@@ -1,4 +1,4 @@
-// Tipos del VPS propio (vps-server). Poses en S: mano derecha, Y arriba, metros (la misma convención que arPosition).
+// Tipos del VPS (vps-server). Poses en S: mano derecha, Y arriba, metros (la misma convención que arPosition).
 
 export interface VpsToken {
   token: string;

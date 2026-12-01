@@ -57,7 +57,7 @@ async function request<T>(path: string, options: RequestOptions = {}, retried = 
     res = await fetch(`${t.baseUrl.replace(/\/+$/, '')}${path}`, { ...init, headers, signal: controller.signal });
   } catch {
     throw new VpsApiError(
-      controller.signal.aborted ? 'El VPS propio no respondió a tiempo' : `No hay conexión con el VPS propio (${t.baseUrl})`,
+      controller.signal.aborted ? 'El VPS no respondió a tiempo' : `No hay conexión con el VPS (${t.baseUrl})`,
       0,
       'network',
     );
@@ -72,7 +72,7 @@ async function request<T>(path: string, options: RequestOptions = {}, retried = 
   const body: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     const error = (body as { error?: { code?: string; message?: string } } | null)?.error;
-    throw new VpsApiError(error?.message ?? `El VPS propio respondió ${res.status}`, res.status, error?.code ?? 'http');
+    throw new VpsApiError(error?.message ?? `El VPS respondió ${res.status}`, res.status, error?.code ?? 'http');
   }
   return body as T;
 }
@@ -175,11 +175,11 @@ export interface EditorMeshes {
   spaceId: string;
 }
 
-/** Modelos del editor AR: los del build publicado del VPS propio. */
+/** Modelos del editor AR: los del build publicado del VPS. */
 export async function loadEditorMeshes(): Promise<EditorMeshes> {
   const t = await adminToken();
   const r = await vpsService.getMeshes(t.mapSetId);
-  if (r.meshes.length === 0) throw new Error('El VPS propio no tiene mapas publicados');
+  if (r.meshes.length === 0) throw new Error('El VPS no tiene mapas publicados');
   return {
     spaceId: r.spaceId,
     meshes: r.meshes.map(m => ({ name: m.name, url: m.url, position: m.position, rotation: m.rotation })),

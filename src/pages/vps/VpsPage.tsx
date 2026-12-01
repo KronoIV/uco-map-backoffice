@@ -59,7 +59,7 @@ export default function VpsPage() {
   return (
     <Box>
       <PageHeader
-        title="VPS propio"
+        title="VPS"
         subtitle={SUBTITLES[tab]}
         action={
           <SectionTabs
@@ -72,7 +72,7 @@ export default function VpsPage() {
 
       {error ? (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          {error instanceof Error ? error.message : 'No se pudo consultar el VPS propio.'}{' '}
+          {error instanceof Error ? error.message : 'No se pudo consultar el VPS.'}{' '}
           Revisa VPS_BASE_URL, VPS_TOKEN_KID y VPS_TOKEN_SECRET en el backend y que el servidor del VPS esté encendido
           (vps-server/README.md).
         </Alert>
