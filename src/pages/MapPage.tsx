@@ -35,6 +35,7 @@ import { POI_TYPES, poiTypeOf } from '../utils/poi-catalog';
 import {
   buildRoutingGraph, routeToBuilding, routeToNode, routeLabel, nodeTypeOf, haversineDistance, formatDistance, walkingMinutes,
 } from '../utils/campus-routing';
+import { smoothPath } from '../utils/smooth-path';
 import { buildingsCrossed, footprintAt, type Footprint } from '../utils/campus-osm';
 import { useCampusOsm } from '../hooks/useCampusOsm';
 import { brand } from '../theme/brand';
@@ -645,6 +646,9 @@ const TILE_LAYERS = {
 
 type TileLayerType = keyof typeof TILE_LAYERS;
 
+// La vista de usuario no pinta la red: el mapa base ya muestra los senderos
+const NO_EDGES: GraphEdge[] = [];
+
 // ── User Navigation Preview Panel ────────────────────────────
 function UserNavPreview({
   nodes, edges, view3d, onView3d,
@@ -731,14 +735,21 @@ function UserNavPreview({
     return pts;
   }, [route, simPos, graph]);
   const routePositions = useMemo(() => routePath.map(p => [p.lat, p.lng] as [number, number]), [routePath]);
+  // Solo para pintar: la línea va suavizada; distancia, tiempo, pasos y encuadre siguen con los nodos
+  const smoothRoute = useMemo(() => smoothPath(routePath), [routePath]);
+  const smoothPositions = useMemo(() => smoothRoute.map(p => [p.lat, p.lng] as [number, number]), [smoothRoute]);
   const routeEnd = route?.nodeIds[route.nodeIds.length - 1];
+
+  // Como en la app: sin puntos de camino; solo entradas de edificio, puntos de interés y el destino
+  const previewNodes = useMemo(() => nodes.filter(n =>
+    n.nodeId === destNodeId || n.nodeId === routeEnd
+    || (n.active !== false && (n.nodeType === 'DOOR' || n.nodeType === 'POI')),
+  ), [nodes, destNodeId, routeEnd]);
 
   const previewNodeLook = (node: GraphNode): NodeLook =>
     node.nodeId === destNodeId || node.nodeId === routeEnd
       ? { color: brand.danger, border: '#8e1c1c', size: 20, ring: true }
-      : route?.nodeIds.includes(node.nodeId)
-        ? { color: brand.green, border: brand.greenDark, size: 14, ring: true }
-        : typeLook(node);
+      : typeLook(node);
 
   const center: [number, number] =
     nodes.length > 0
@@ -773,14 +784,14 @@ function UserNavPreview({
 
         {view3d ? (
           <CampusMap3D
-            nodes={nodes}
-            edges={edges}
+            nodes={previewNodes}
+            edges={NO_EDGES}
             satellite={mapLayer === 'satellite'}
             osm={osm}
             nodeLook={previewNodeLook}
             nodeTitle={n => `${nodeName(n)} · ${nodeTypeLabel(n)}`}
             edgeLook={() => ({ color: '#64748B', width: 4, opacity: 0.6 })}
-            route={routePath}
+            route={smoothRoute}
             userPos={simPos}
             onMapClick={handleSimClick}
           />
@@ -800,30 +811,16 @@ function UserNavPreview({
           {/* Auto-fit when route changes */}
           {routePositions.length >= 2 && <FitRouteBounds positions={routePositions} />}
 
-          {/* All edges (faded) */}
-          {edges.map(edge => {
-            const a = nodes.find(n => n.nodeId === edge.nodeA);
-            const b = nodes.find(n => n.nodeId === edge.nodeB);
-            if (!a?.gps || !b?.gps) return null;
-            return (
-              <Polyline
-                key={edge.id}
-                positions={[[a.gps.lat, a.gps.lng], [b.gps.lat, b.gps.lng]]}
-                pathOptions={{ color: brand.borderStrong, weight: 2, opacity: 0.6 }}
-              />
-            );
-          })}
-
-          {/* Route highlight */}
-          {routePositions.length >= 2 && (
+          {/* Ruta suavizada, sólida como en la app (sin la red de aristas: el mapa base ya pinta los senderos) */}
+          {smoothPositions.length >= 2 && (
             <Polyline
-              positions={routePositions}
-              pathOptions={{ color: brand.green, weight: 5, opacity: 0.95, dashArray: '10 6' }}
+              positions={smoothPositions}
+              pathOptions={{ color: brand.green, weight: 5, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }}
             />
           )}
 
-          {/* All nodes (faded) */}
-          {nodes.map(node => {
+          {/* Entradas de edificio, puntos de interés y destino */}
+          {previewNodes.map(node => {
             if (!node.gps) return null;
             const look = previewNodeLook(node);
             return (
